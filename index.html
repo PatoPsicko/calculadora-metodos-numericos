@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Métodos Numéricos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .table-container {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+        /* Estilos para pestañas */
+        .tab-btn.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .dark .tab-btn.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #1f2937;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-5xl bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 md:p-8">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">Calculadora de Métodos Numéricos</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Encuentra la raíz de una función usando diferentes métodos.</p>
+        </div>
+
+        <!-- Pestañas de Navegación -->
+        <div class="mb-6 border-b border-gray-200 dark:border-gray-700">
+            <nav class="flex -mb-px space-x-4" aria-label="Tabs">
+                <button class="tab-btn active whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-blue-600 hover:border-blue-300 dark:text-gray-400 dark:hover:text-blue-400" data-tab="bisection">
+                    Bisección
+                </button>
+                <button class="tab-btn whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-blue-600 hover:border-blue-300 dark:text-gray-400 dark:hover:text-blue-400" data-tab="false-position">
+                    Regla Falsa
+                </button>
+                <button class="tab-btn whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-blue-600 hover:border-blue-300 dark:text-gray-400 dark:hover:text-blue-400" data-tab="secant">
+                    Secante
+                </button>
+            </nav>
+        </div>
+
+        <!-- Contenido de las Pestañas -->
+        <div id="tab-content">
+            <!-- Método de Bisección -->
+            <div id="bisection" class="tab-pane active">
+                <!-- Contenido replicado para Bisección -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div><label for="function_bisection" class="block text-sm font-medium">Función f(x)</label><input type="text" id="function_bisection" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="x**3 + 4*x**2 - 10"></div>
+                    <div><label for="pointA_bisection" class="block text-sm font-medium">Punto a</label><input type="number" id="pointA_bisection" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="1"></div>
+                    <div><label for="pointB_bisection" class="block text-sm font-medium">Punto b</label><input type="number" id="pointB_bisection" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="2"></div>
+                </div>
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400 mb-6 px-4">
+                    <p><strong>Cómo escribir la función:</strong> Usa <code>x</code> como variable. Para potencias, usa <code>**</code> (ej. <code>x**3</code>). Para funciones como seno o logaritmo, usa el prefijo <code>Math.</code> (ej. <code>Math.sin(x)</code>, <code>Math.log(x)</code>).</p>
+                </div>
+                <div class="text-center mb-8"><button class="calculateBtn bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-blue-700" data-method="bisection">Calcular Bisección</button></div>
+                <div class="results hidden">
+                    <div class="message p-4 mb-6 rounded-lg text-center"></div>
+                    <h2 class="text-2xl font-semibold mb-4 text-center">Iteraciones</h2>
+                    <div class="table-container border rounded-lg"><table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-300 sticky top-0"><tr><th class="px-6 py-3">Iteración</th><th class="px-6 py-3">A</th><th class="px-6 py-3">B</th><th class="px-6 py-3">F(A)</th><th class="px-6 py-3">F(B)</th><th class="px-6 py-3">xi</th><th class="px-6 py-3">F(xi)</th><th class="px-6 py-3">Error</th></tr></thead>
+                        <tbody class="resultsTableBody"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- Método de Regla Falsa -->
+            <div id="false-position" class="tab-pane hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div><label for="function_false_position" class="block text-sm font-medium">Función f(x)</label><input type="text" id="function_false_position" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="x**3 + 4*x**2 - 10"></div>
+                    <div><label for="pointA_false_position" class="block text-sm font-medium">Punto a</label><input type="number" id="pointA_false_position" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="1"></div>
+                    <div><label for="pointB_false_position" class="block text-sm font-medium">Punto b</label><input type="number" id="pointB_false_position" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="2"></div>
+                </div>
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400 mb-6 px-4">
+                    <p><strong>Cómo escribir la función:</strong> Usa <code>x</code> como variable. Para potencias, usa <code>**</code> (ej. <code>x**3</code>). Para funciones como seno o logaritmo, usa el prefijo <code>Math.</code> (ej. <code>Math.sin(x)</code>, <code>Math.log(x)</code>).</p>
+                </div>
+                <div class="text-center mb-8"><button class="calculateBtn bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-blue-700" data-method="false-position">Calcular Regla Falsa</button></div>
+                <div class="results hidden">
+                     <div class="message p-4 mb-6 rounded-lg text-center"></div>
+                    <h2 class="text-2xl font-semibold mb-4 text-center">Iteraciones</h2>
+                    <div class="table-container border rounded-lg"><table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-300 sticky top-0"><tr><th class="px-6 py-3">Iteración</th><th class="px-6 py-3">A</th><th class="px-6 py-3">B</th><th class="px-6 py-3">F(A)</th><th class="px-6 py-3">F(B)</th><th class="px-6 py-3">xi</th><th class="px-6 py-3">F(xi)</th><th class="px-6 py-3">Error</th></tr></thead>
+                        <tbody class="resultsTableBody"></tbody>
+                    </table></div>
+                </div>
+            </div>
+
+            <!-- Método de la Secante -->
+            <div id="secant" class="tab-pane hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div><label for="function_secant" class="block text-sm font-medium">Función f(x)</label><input type="text" id="function_secant" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="x**3 + 4*x**2 - 10"></div>
+                    <div><label for="pointX0_secant" class="block text-sm font-medium">Punto x₀</label><input type="number" id="pointX0_secant" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="1"></div>
+                    <div><label for="pointX1_secant" class="block text-sm font-medium">Punto x₁</label><input type="number" id="pointX1_secant" class="w-full mt-1 px-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg" value="2"></div>
+                </div>
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400 mb-6 px-4">
+                    <p><strong>Cómo escribir la función:</strong> Usa <code>x</code> como variable. Para potencias, usa <code>**</code> (ej. <code>x**3</code>). Para funciones como seno o logaritmo, usa el prefijo <code>Math.</code> (ej. <code>Math.sin(x)</code>, <code>Math.log(x)</code>).</p>
+                </div>
+                <div class="text-center mb-8"><button class="calculateBtn bg-blue-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-blue-700" data-method="secant">Calcular Secante</button></div>
+                 <div class="results hidden">
+                    <div class="message p-4 mb-6 rounded-lg text-center"></div>
+                    <h2 class="text-2xl font-semibold mb-4 text-center">Iteraciones</h2>
+                    <div class="table-container border rounded-lg"><table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-300 sticky top-0"><tr><th class="px-6 py-3">Iteración</th><th class="px-6 py-3">xᵢ₋₁</th><th class="px-6 py-3">xᵢ</th><th class="px-6 py-3">F(xᵢ₋₁)</th><th class="px-6 py-3">F(xᵢ)</th><th class="px-6 py-3">xᵢ₊₁</th><th class="px-6 py-3">Error</th></tr></thead>
+                        <tbody class="resultsTableBody"></tbody>
+                    </table></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panes = document.querySelectorAll('.tab-pane');
+    const calculateBtns = document.querySelectorAll('.calculateBtn');
+
+    // Manejo de pestañas
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(item => item.classList.remove('active'));
+            panes.forEach(pane => pane.classList.add('hidden'));
+            
+            tab.classList.add('active');
+            document.getElementById(tab.dataset.tab).classList.remove('hidden');
+        });
+    });
+
+    // Lógica de cálculo
+    calculateBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const method = btn.dataset.method;
+            const container = document.getElementById(method);
+            
+            const fnString = container.querySelector(`input[id^="function_"]`).value.trim();
+            let f;
+            try {
+                const processedFn = fnString.replace(/(\d)([a-zA-Z])/g, '$1*$2');
+                f = new Function('x', `return ${processedFn}`);
+                f(0);
+            } catch (error) {
+                showMessage(container, 'La función introducida no es válida.', 'error');
+                return;
+            }
+
+            switch (method) {
+                case 'bisection':
+                    calculateBisection(container, f);
+                    break;
+                case 'false-position':
+                    calculateFalsePosition(container, f);
+                    break;
+                case 'secant':
+                    calculateSecant(container, f);
+                    break;
+            }
+        });
+    });
+
+    const format = (num) => num.toFixed(6);
+
+    function clearResults(container) {
+        container.querySelector('.resultsTableBody').innerHTML = '';
+        const messageDiv = container.querySelector('.message');
+        messageDiv.textContent = '';
+        messageDiv.className = 'message p-4 mb-6 rounded-lg text-center';
+    }
+
+    function showMessage(container, text, type) {
+        container.querySelector('.results').classList.remove('hidden');
+        const messageDiv = container.querySelector('.message');
+        messageDiv.textContent = text;
+        if (type === 'error') {
+            messageDiv.classList.add('bg-red-100', 'dark:bg-red-900', 'text-red-700', 'dark:text-red-200');
+        } else {
+            messageDiv.classList.add('bg-green-100', 'dark:bg-green-900', 'text-green-700', 'dark:text-green-200');
+        }
+    }
+    
+    // --- LÓGICA DE MÉTODOS ---
+
+    function calculateBisection(container, f) {
+        clearResults(container);
+        const a = parseFloat(container.querySelector('#pointA_bisection').value);
+        const b = parseFloat(container.querySelector('#pointB_bisection').value);
+        const tableBody = container.querySelector('.resultsTableBody');
+
+        if (isNaN(a) || isNaN(b)) { showMessage(container, 'Introduce valores numéricos para a y b.', 'error'); return; }
+        if (a >= b) { showMessage(container, 'El valor de "a" debe ser menor que "b".', 'error'); return; }
+        if (f(a) * f(b) >= 0) { showMessage(container, `La condición f(a) * f(b) < 0 no se cumple.`, 'error'); return; }
+
+        let currentA = a, currentB = b, previousM = 0, m = 0;
+        for (let i = 1; i <= 20; i++) {
+            m = (currentA + currentB) / 2;
+            const fm = f(m), f_currentA = f(currentA), f_currentB = f(currentB);
+            const error = (i === 1) ? '---' : format(Math.abs(m - previousM));
+            
+            tableBody.innerHTML += `<tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <td class="px-6 py-4">${i}</td><td>${format(currentA)}</td><td>${format(currentB)}</td>
+                <td>${format(f_currentA)}</td><td>${format(f_currentB)}</td>
+                <td class="font-semibold">${format(m)}</td><td>${format(fm)}</td><td>${error}</td></tr>`;
+
+            if (Math.abs(fm) < 1e-9) { showMessage(container, `Raíz encontrada en la iteración ${i}.`, 'success'); return; }
+            previousM = m;
+            if (f_currentA * fm < 0) currentB = m; else currentA = m;
+        }
+        showMessage(container, `Proceso completado. Aproximación de la raíz: ${m.toFixed(6)}.`, 'success');
+    }
+
+    function calculateFalsePosition(container, f) {
+        clearResults(container);
+        const a = parseFloat(container.querySelector('#pointA_false_position').value);
+        const b = parseFloat(container.querySelector('#pointB_false_position').value);
+        const tableBody = container.querySelector('.resultsTableBody');
+
+        if (isNaN(a) || isNaN(b)) { showMessage(container, 'Introduce valores numéricos para a y b.', 'error'); return; }
+        if (a >= b) { showMessage(container, 'El valor de "a" debe ser menor que "b".', 'error'); return; }
+        if (f(a) * f(b) >= 0) { showMessage(container, `La condición f(a) * f(b) < 0 no se cumple.`, 'error'); return; }
+
+        let currentA = a, currentB = b, previousXi = 0, xi = 0;
+        for (let i = 1; i <= 20; i++) {
+            const f_currentA = f(currentA), f_currentB = f(currentB);
+            xi = currentB - (f_currentB * (currentB - currentA)) / (f_currentB - f_currentA);
+            const fxi = f(xi);
+            const error = (i === 1) ? '---' : format(Math.abs(xi - previousXi));
+
+            tableBody.innerHTML += `<tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <td class="px-6 py-4">${i}</td><td>${format(currentA)}</td><td>${format(currentB)}</td>
+                <td>${format(f_currentA)}</td><td>${format(f_currentB)}</td>
+                <td class="font-semibold">${format(xi)}</td><td>${format(fxi)}</td><td>${error}</td></tr>`;
+
+            if (Math.abs(fxi) < 1e-9) { showMessage(container, `Raíz encontrada en la iteración ${i}.`, 'success'); return; }
+            previousXi = xi;
+            if (f_currentA * fxi < 0) currentB = xi; else currentA = xi;
+        }
+        showMessage(container, `Proceso completado. Aproximación de la raíz: ${xi.toFixed(6)}.`, 'success');
+    }
+
+    function calculateSecant(container, f) {
+        clearResults(container);
+        let x0 = parseFloat(container.querySelector('#pointX0_secant').value);
+        let x1 = parseFloat(container.querySelector('#pointX1_secant').value);
+        const tableBody = container.querySelector('.resultsTableBody');
+
+        if (isNaN(x0) || isNaN(x1)) { showMessage(container, 'Introduce valores numéricos para x₀ y x₁.', 'error'); return; }
+        
+        for (let i = 1; i <= 20; i++) {
+            const fx0 = f(x0), fx1 = f(x1);
+            if (Math.abs(fx1 - fx0) < 1e-9) { showMessage(container, 'División por cero. El método de la secante falló.', 'error'); return; }
+            
+            const x2 = x1 - (fx1 * (x1 - x0)) / (fx1 - fx0);
+            const error = format(Math.abs(x2 - x1));
+            
+            tableBody.innerHTML += `<tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                <td class="px-6 py-4">${i}</td><td>${format(x0)}</td><td>${format(x1)}</td>
+                <td>${format(fx0)}</td><td>${format(fx1)}</td>
+                <td class="font-semibold">${format(x2)}</td><td>${error}</td></tr>`;
+
+            if (Math.abs(f(x2)) < 1e-9) { showMessage(container, `Raíz encontrada en la iteración ${i}.`, 'success'); return; }
+            x0 = x1;
+            x1 = x2;
+        }
+        showMessage(container, `Proceso completado. Aproximación de la raíz: ${x1.toFixed(6)}.`, 'success');
+    }
+</script>
+</body>
+</html>
+
